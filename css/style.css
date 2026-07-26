@@ -964,6 +964,60 @@ p {
   color: #fff;
 }
 
+/* Video Card Hover Effects */
+.video-card:hover img {
+  transform: scale(1.04);
+  filter: brightness(0.9) !important;
+}
+
+.video-card:hover .video-play-btn {
+  transform: scale(1.15);
+  background: var(--accent-hover) !important;
+  box-shadow: 0 0 45px rgba(238, 108, 77, 0.9) !important;
+}
+
+/* Video Modal */
+.video-modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.95);
+  z-index: 2100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s var(--ease), visibility 0.3s var(--ease);
+}
+
+.video-modal.active {
+  opacity: 1;
+  visibility: visible;
+}
+
+.video-modal__close {
+  position: absolute;
+  top: 24px;
+  right: 24px;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.15);
+  color: #fff;
+  font-size: 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  cursor: pointer;
+  transition: background 0.3s var(--ease);
+  z-index: 2110;
+}
+
+.video-modal__close:hover {
+  background: rgba(255,255,255,0.3);
+}
+
 /* Lightbox */
 .lightbox {
   position: fixed;
