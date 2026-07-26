@@ -628,11 +628,13 @@ p {
   overflow: hidden;
 }
 
-.why-special__image-wrapper img {
+.why-special__image-wrapper img,
+.why-special__image-wrapper video {
   width: 100%;
   height: 500px;
   object-fit: cover;
   border-radius: var(--radius-lg);
+  display: block;
 }
 
 .why-special__image-badge {

@@ -334,7 +334,7 @@
         <!-- Album 1 -->
         <div class="album-card" onclick="filterGallery('embilipitiya')">
           <div class="album-card__cover">
-            <img src="Images/01.jpg" alt="Certificate Award Ceremony Embilipitiya" loading="lazy">
+            <img src="assets/images/gallery/01.jpg" alt="Certificate Award Ceremony Embilipitiya" loading="lazy">
             <div class="album-card__badge"><i class="fas fa-images"></i> 12 Photos</div>
           </div>
           <div class="album-card__content">
@@ -349,7 +349,7 @@
         <!-- Album 2 -->
         <div class="album-card" onclick="filterGallery('robotics')">
           <div class="album-card__cover">
-            <img src="Images/13.jpg" alt="Robotics Courses & Workshops" loading="lazy">
+            <img src="assets/images/gallery/13.jpg" alt="Robotics Courses & Workshops" loading="lazy">
             <div class="album-card__badge"><i class="fas fa-images"></i> 12 Photos</div>
           </div>
           <div class="album-card__content">
@@ -364,7 +364,7 @@
         <!-- Album 3 -->
         <div class="album-card" onclick="filterGallery('projects')">
           <div class="album-card__cover">
-            <img src="Images/25.jpg" alt="Student Hardware Capstone Projects" loading="lazy">
+            <img src="assets/images/gallery/25.jpg" alt="Student Hardware Capstone Projects" loading="lazy">
             <div class="album-card__badge"><i class="fas fa-images"></i> 13 Photos</div>
           </div>
           <div class="album-card__content">
@@ -470,7 +470,7 @@
     const padNum = (num) => num < 10 ? '0' + num : '' + num;
 
     for (let i = 1; i <= 37; i++) {
-      const filename = `Images/${padNum(i)}.jpg`;
+      const filename = `assets/images/gallery/${padNum(i)}.jpg`;
       let albumCategory = 'embilipitiya';
       let title = `Certificate Awarding Ceremony Embilipitiya - Photo #${i}`;
 
