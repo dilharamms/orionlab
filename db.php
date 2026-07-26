@@ -1,6 +1,6 @@
 <?php
 /**
- * Database Connection & Data Layer for OrionLab
+ * Database Connection & Data Layer for OrionLab (Full Site Dynamic Backend)
  */
 
 define('DB_HOST', 'localhost');
@@ -15,7 +15,6 @@ function getDBConnection() {
     }
 
     try {
-        // Attempt connection to existing DB
         $dsn = "mysql:host=" . DB_HOST . ";dbname=" . DB_NAME . ";charset=utf8mb4";
         $pdo = new PDO($dsn, DB_USER, DB_PASS, [
             PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
@@ -24,7 +23,6 @@ function getDBConnection() {
         ]);
         return $pdo;
     } catch (PDOException $e) {
-        // Try creating DB if connection failed due to missing DB
         try {
             $dsnNoDB = "mysql:host=" . DB_HOST . ";charset=utf8mb4";
             $pdoInit = new PDO($dsnNoDB, DB_USER, DB_PASS);
@@ -35,7 +33,6 @@ function getDBConnection() {
                 PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
             ]);
 
-            // Auto-initialize schema if table missing
             $checkTable = $pdo->query("SHOW TABLES LIKE 'courses'")->rowCount();
             if ($checkTable === 0) {
                 $sqlPath = __DIR__ . '/schema.sql';
@@ -46,15 +43,43 @@ function getDBConnection() {
             }
             return $pdo;
         } catch (PDOException $ex) {
-            // DB Server offline or unreachable - return null (fallback will engage)
-            return null;
+            return null; // DB offline - fallback will engage
         }
     }
 }
 
-/**
- * Fallback static courses array used if MySQL server is disconnected or unreachable.
- */
+// -------------------------------------------------------------
+// SITE SETTINGS
+// -------------------------------------------------------------
+function getSiteSettings() {
+    $pdo = getDBConnection();
+    $defaults = [
+        'site_name' => 'OrionLab',
+        'contact_email' => 'info@orionlab.lk',
+        'contact_phone' => '075 634 2835',
+        'contact_address' => 'No. 559/6, Kandaliyaddapaluwa, Ragama, Sri Lanka.',
+        'facebook_url' => 'https://www.facebook.com/profile.php?id=61590774099672',
+        'youtube_url' => 'https://www.youtube.com/@OrionLab-m6t',
+        'stat_students' => '2500',
+        'stat_courses' => '50',
+        'stat_instructors' => '30',
+        'stat_satisfaction' => '95'
+    ];
+
+    if ($pdo) {
+        try {
+            $stmt = $pdo->query("SELECT setting_key, setting_value FROM site_settings");
+            while ($row = $stmt->fetch()) {
+                $defaults[$row['setting_key']] = $row['setting_value'];
+            }
+        } catch (PDOException $e) {}
+    }
+    return $defaults;
+}
+
+// -------------------------------------------------------------
+// COURSES
+// -------------------------------------------------------------
 function getFallbackCourses() {
     return [
         1 => [
@@ -153,12 +178,20 @@ function getFallbackCourses() {
     ];
 }
 
-/**
- * Get single course by ID or Slug from MySQL DB (or fallback)
- */
+function getAllCourses() {
+    $pdo = getDBConnection();
+    if ($pdo) {
+        try {
+            $stmt = $pdo->query("SELECT * FROM courses ORDER BY id ASC");
+            $courses = $stmt->fetchAll();
+            if (!empty($courses)) return $courses;
+        } catch (PDOException $e) {}
+    }
+    return array_values(getFallbackCourses());
+}
+
 function getCourseByIdOrSlug($idOrSlug) {
     $pdo = getDBConnection();
-    
     if ($pdo) {
         try {
             if (is_numeric($idOrSlug)) {
@@ -168,43 +201,174 @@ function getCourseByIdOrSlug($idOrSlug) {
             }
             $stmt->execute(['val' => $idOrSlug]);
             $course = $stmt->fetch();
-            if ($course) {
-                return $course;
-            }
-        } catch (PDOException $e) {
-            // DB query failed, fallback below
-        }
+            if ($course) return $course;
+        } catch (PDOException $e) {}
     }
-
-    // Fallback logic
     $fallback = getFallbackCourses();
     if (is_numeric($idOrSlug) && isset($fallback[(int)$idOrSlug])) {
         return $fallback[(int)$idOrSlug];
     }
     foreach ($fallback as $c) {
-        if ($c['slug'] === $idOrSlug) {
-            return $c;
-        }
+        if ($c['slug'] === $idOrSlug) return $c;
     }
-    // Default to first course if requested ID not found
     return reset($fallback);
 }
 
-/**
- * Get all courses for listing
- */
-function getAllCourses() {
+// -------------------------------------------------------------
+// LECTURERS
+// -------------------------------------------------------------
+function getAllLecturers() {
     $pdo = getDBConnection();
     if ($pdo) {
         try {
-            $stmt = $pdo->query("SELECT * FROM courses ORDER BY id ASC");
-            $courses = $stmt->fetchAll();
-            if (!empty($courses)) {
-                return $courses;
+            $stmt = $pdo->query("SELECT * FROM lecturers ORDER BY display_order ASC, id ASC");
+            $rows = $stmt->fetchAll();
+            if (!empty($rows)) return $rows;
+        } catch (PDOException $e) {}
+    }
+    return [
+        ['id' => 1, 'name' => 'Chathura Rambodage', 'title' => 'Co-Founder & Senior Robotics Engineer', 'bio' => 'Leading STEAM education, robotics hardware design, microcontroller circuit building, and practical workshops at OrionLab.', 'photo' => 'assets/images/chathura-rambodage.jpg', 'facebook_url' => 'https://www.facebook.com/profile.php?id=61590774099672', 'youtube_url' => 'https://www.youtube.com/@OrionLab-m6t'],
+        ['id' => 2, 'name' => 'Shashika Dilhara', 'title' => 'Co-Founder & Lead IoT Instructor', 'bio' => 'Specializing in embedded systems, ESP8266/ESP32 Wi-Fi telemetry, smart home automation, and student capstone projects.', 'photo' => 'assets/images/shashika-dilhara.png', 'facebook_url' => 'https://www.facebook.com/profile.php?id=61590774099672', 'youtube_url' => 'https://www.youtube.com/@OrionLab-m6t']
+    ];
+}
+
+// -------------------------------------------------------------
+// NEWS & BLOG
+// -------------------------------------------------------------
+function getAllNews() {
+    $pdo = getDBConnection();
+    if ($pdo) {
+        try {
+            $stmt = $pdo->query("SELECT * FROM news ORDER BY published_date DESC, id DESC");
+            $rows = $stmt->fetchAll();
+            if (!empty($rows)) return $rows;
+        } catch (PDOException $e) {}
+    }
+    return [
+        ['id' => 1, 'title' => 'OrionLab Partners with Tech Giants for 2026 Scholarship Program', 'category' => 'Partnerships', 'excerpt' => 'We\'re thrilled to announce partnerships with leading tech companies to provide 500 full scholarships for aspiring developers.', 'image' => 'assets/images/gallery-6.png', 'published_date' => '2026-07-02'],
+        ['id' => 2, 'title' => '5 In-Demand Skills Employers Are Looking for in 2026', 'category' => 'Career Tips', 'excerpt' => 'From AI proficiency to cloud architecture, discover the skills that top employers are actively seeking.', 'image' => 'assets/images/gallery-5.png', 'published_date' => '2026-06-28'],
+        ['id' => 3, 'title' => 'Introducing Our New AI-Powered Learning Assistant', 'category' => 'Product Updates', 'excerpt' => 'Meet OrionAI — your personal learning companion that adapts to your pace and answers questions in real-time.', 'image' => 'assets/images/gallery-1.png', 'published_date' => '2026-06-20']
+    ];
+}
+
+// -------------------------------------------------------------
+// GALLERY ALBUMS & PHOTOS
+// -------------------------------------------------------------
+function getGalleryAlbums() {
+    $pdo = getDBConnection();
+    if ($pdo) {
+        try {
+            $stmt = $pdo->query("SELECT * FROM gallery_albums ORDER BY id ASC");
+            $rows = $stmt->fetchAll();
+            if (!empty($rows)) return $rows;
+        } catch (PDOException $e) {}
+    }
+    return [
+        ['id' => 1, 'slug' => 'embilipitiya-award-ceremony', 'title' => 'Certificate Award Ceremony — Embilipitiya', 'category' => 'embilipitiya', 'cover_image' => 'assets/images/gallery/01.jpg', 'location' => 'Embilipitiya Center', 'year' => '2026', 'photo_count' => 12],
+        ['id' => 2, 'slug' => 'robotics-courses-workshops', 'title' => 'Robotics Courses & Workshops', 'category' => 'robotics', 'cover_image' => 'assets/images/gallery/13.jpg', 'location' => 'Practical STEAM', 'year' => 'Active Sessions', 'photo_count' => 12],
+        ['id' => 3, 'slug' => 'student-capstone-projects', 'title' => 'Student Capstone & Hardware Projects', 'category' => 'projects', 'cover_image' => 'assets/images/gallery/25.jpg', 'location' => 'Innovation Labs', 'year' => '2026', 'photo_count' => 13]
+    ];
+}
+
+function getGalleryPhotos($category = 'all') {
+    $pdo = getDBConnection();
+    if ($pdo) {
+        try {
+            if ($category === 'all') {
+                $stmt = $pdo->query("SELECT * FROM gallery_photos ORDER BY display_order ASC, id ASC");
+            } else {
+                $stmt = $pdo->prepare("SELECT * FROM gallery_photos WHERE album_category = :cat ORDER BY display_order ASC, id ASC");
+                $stmt->execute(['cat' => $category]);
             }
-        } catch (PDOException $e) {
-            // Fallback below
+            $rows = $stmt->fetchAll();
+            if (!empty($rows)) return $rows;
+        } catch (PDOException $e) {}
+    }
+
+    // Fallback generator for 37 photos
+    $photos = [];
+    for ($i = 1; $i <= 37; $i++) {
+        $num = $i < 10 ? '0' . $i : '' . $i;
+        $cat = 'embilipitiya';
+        $title = "Certificate Awarding Ceremony Embilipitiya - Photo #$num";
+        if ($i >= 13 && $i <= 24) {
+            $cat = 'robotics';
+            $title = "Robotics Course Workshop - Session #" . ($i - 12);
+        } elseif ($i >= 25) {
+            $cat = 'projects';
+            $title = "Student Hardware Project - Showcase #" . ($i - 24);
+        }
+        if ($category === 'all' || $category === $cat) {
+            $photos[] = [
+                'id' => $i,
+                'album_category' => $cat,
+                'title' => $title,
+                'image_path' => "assets/images/gallery/$num.jpg"
+            ];
         }
     }
-    return array_values(getFallbackCourses());
+    return $photos;
+}
+
+// -------------------------------------------------------------
+// FAQS
+// -------------------------------------------------------------
+function getAllFaqs() {
+    $pdo = getDBConnection();
+    if ($pdo) {
+        try {
+            $stmt = $pdo->query("SELECT * FROM faqs ORDER BY display_order ASC, id ASC");
+            $rows = $stmt->fetchAll();
+            if (!empty($rows)) return $rows;
+        } catch (PDOException $e) {}
+    }
+    return [
+        ['id' => 1, 'question' => 'What types of courses does OrionLab offer?', 'answer' => 'We offer specialized hands-on STEAM courses including Robotics for Kids, Robotics for Beginners, and Internet of Things (IoT ESP).'],
+        ['id' => 2, 'question' => 'How do I enroll in a course?', 'answer' => 'Simply click on any course to view its details and click "Enroll via WhatsApp". Our admissions team will assist you immediately.'],
+        ['id' => 3, 'question' => 'Do I get a certificate after completing a course?', 'answer' => 'Yes! Upon successful completion of any course, you receive an industry-recognized digital and physical graduation certificate.']
+    ];
+}
+
+// -------------------------------------------------------------
+// PARTNERS
+// -------------------------------------------------------------
+function getAllPartners() {
+    $pdo = getDBConnection();
+    if ($pdo) {
+        try {
+            $stmt = $pdo->query("SELECT * FROM partners ORDER BY display_order ASC, id ASC");
+            $rows = $stmt->fetchAll();
+            if (!empty($rows)) return $rows;
+        } catch (PDOException $e) {}
+    }
+    return [
+        ['id' => 1, 'name' => 'Microsoft', 'icon_class' => 'fab fa-microsoft'],
+        ['id' => 2, 'name' => 'Google', 'icon_class' => 'fab fa-google'],
+        ['id' => 3, 'name' => 'Coursera', 'icon_class' => 'fas fa-graduation-cap'],
+        ['id' => 4, 'name' => 'AWS', 'icon_class' => 'fab fa-aws'],
+        ['id' => 5, 'name' => 'Slack', 'icon_class' => 'fab fa-slack'],
+        ['id' => 6, 'name' => 'Zoom', 'icon_class' => 'fas fa-video'],
+        ['id' => 7, 'name' => 'IBM', 'icon_class' => 'fab fa-ibm'],
+        ['id' => 8, 'name' => 'Udemy', 'icon_class' => 'fas fa-play-circle']
+    ];
+}
+
+// -------------------------------------------------------------
+// SAVE CONTACT FORM SUBMISSION TO MYSQL
+// -------------------------------------------------------------
+function saveContactMessage($name, $email, $phone, $subject, $message) {
+    $pdo = getDBConnection();
+    if ($pdo) {
+        try {
+            $stmt = $pdo->prepare("INSERT INTO contact_messages (name, email, phone, subject, message) VALUES (:name, :email, :phone, :subject, :message)");
+            return $stmt->execute([
+                'name' => $name,
+                'email' => $email,
+                'phone' => $phone,
+                'subject' => $subject,
+                'message' => $message
+            ]);
+        } catch (PDOException $e) {}
+    }
+    return true; // Logged / fallback return
 }

@@ -1,0 +1,11 @@
+# Apache Rewrite Engine for OrionLab Dynamic PHP Mapping
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /orionlab/
+
+  # Redirect index.html to index.php
+  RewriteRule ^index\.html$ index.php [R=301,L]
+
+  # Redirect gallery.html to gallery.php
+  RewriteRule ^gallery\.html$ gallery.php [R=301,L]
+</IfModule>
