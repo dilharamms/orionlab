@@ -57,9 +57,9 @@ $waUrl = "https://wa.me/" . $waPhone . "?text=" . urlencode($waMessage);
 <body class="course-details-page">
 
   <!-- ============================================
-       NAVIGATION
+       NAVIGATION (Solid background for details page)
        ============================================ -->
-  <nav class="navbar" id="navbar" role="navigation" aria-label="Main Navigation">
+  <nav class="navbar navbar--solid" id="navbar" role="navigation" aria-label="Main Navigation">
     <div class="navbar__inner">
       <a href="index.html" class="navbar__logo">
         <span>orion</span><span>lab</span>
@@ -96,55 +96,53 @@ $waUrl = "https://wa.me/" . $waPhone . "?text=" . urlencode($waMessage);
 
 
   <!-- ============================================
-       BREADCRUMB & HERO BANNER
+       COURSE HERO HEADER
        ============================================ -->
   <header class="course-hero">
     <div class="container">
-      <div class="breadcrumb">
+      
+      <!-- Clean Breadcrumb -->
+      <nav class="breadcrumb" aria-label="Breadcrumb">
         <a href="index.html"><i class="fas fa-home"></i> Home</a>
         <i class="fas fa-chevron-right separator"></i>
         <a href="index.html#courses">Courses</a>
         <i class="fas fa-chevron-right separator"></i>
         <span class="current"><?php echo htmlspecialchars($course['title']); ?></span>
-      </div>
+      </nav>
 
-      <div class="course-hero__grid">
-        <div class="course-hero__content">
-          <div class="course-hero__badges">
-            <span class="badge badge--tag"><?php echo htmlspecialchars($course['tag']); ?></span>
-            <span class="badge badge--grade"><i class="fas fa-graduation-cap"></i> <?php echo htmlspecialchars($course['grade_level']); ?></span>
+      <div class="course-hero__content">
+        <div class="course-hero__badges">
+          <span class="badge badge--tag"><i class="fas fa-tag"></i> <?php echo htmlspecialchars($course['tag']); ?></span>
+          <span class="badge badge--grade"><i class="fas fa-graduation-cap"></i> <?php echo htmlspecialchars($course['grade_level']); ?></span>
+        </div>
+
+        <h1 class="course-hero__title"><?php echo htmlspecialchars($course['title']); ?></h1>
+        <p class="course-hero__subtitle"><?php echo htmlspecialchars($course['short_description']); ?></p>
+
+        <div class="course-hero__meta">
+          <div class="hero-meta-item">
+            <i class="fas fa-star rating-star"></i>
+            <span><strong><?php echo htmlspecialchars($course['rating']); ?></strong> Rating</span>
           </div>
-
-          <h1 class="course-hero__title"><?php echo htmlspecialchars($course['title']); ?></h1>
-          <p class="course-hero__subtitle"><?php echo htmlspecialchars($course['short_description']); ?></p>
-
-          <div class="course-hero__meta">
-            <div class="hero-meta-item">
-              <i class="fas fa-star rating-star"></i>
-              <span><strong><?php echo htmlspecialchars($course['rating']); ?></strong> Rating</span>
-            </div>
-            <div class="hero-meta-item">
-              <i class="far fa-clock"></i>
-              <span><?php echo htmlspecialchars($course['duration']); ?></span>
-            </div>
-            <div class="hero-meta-item">
-              <i class="far fa-file-alt"></i>
-              <span><?php echo htmlspecialchars($course['lessons_count']); ?> Structured Lessons</span>
-            </div>
+          <div class="hero-meta-item">
+            <i class="far fa-clock"></i>
+            <span><?php echo htmlspecialchars($course['duration']); ?></span>
           </div>
-
-          <div class="course-hero__instructor">
-            <img src="<?php echo htmlspecialchars($course['instructor_image']); ?>" alt="<?php echo htmlspecialchars($course['instructor_name']); ?>" class="instructor-avatar">
-            <div>
-              <span class="instructor-label">Instructor</span>
-              <h4 class="instructor-name"><?php echo htmlspecialchars($course['instructor_name']); ?></h4>
-            </div>
+          <div class="hero-meta-item">
+            <i class="far fa-file-alt"></i>
+            <span><?php echo htmlspecialchars($course['lessons_count']); ?> Structured Lessons</span>
           </div>
         </div>
 
-        <!-- Mobile / Quick Hero Card Preview -->
-        <div class="course-hero__card-desktop-anchor"></div>
+        <div class="course-hero__instructor">
+          <img src="<?php echo htmlspecialchars($course['instructor_image']); ?>" alt="<?php echo htmlspecialchars($course['instructor_name']); ?>" class="instructor-avatar">
+          <div>
+            <span class="instructor-label">Lead Instructor</span>
+            <h4 class="instructor-name"><?php echo htmlspecialchars($course['instructor_name']); ?></h4>
+          </div>
+        </div>
       </div>
+
     </div>
   </header>
 
@@ -300,11 +298,15 @@ $waUrl = "https://wa.me/" . $waPhone . "?text=" . urlencode($waMessage);
         <?php foreach ($relatedCourses as $rel): ?>
           <div class="course-card">
             <div class="course-card__image">
-              <img src="<?php echo htmlspecialchars($rel['image']); ?>" alt="<?php echo htmlspecialchars($rel['title']); ?>" loading="lazy">
+              <a href="course-details.php?id=<?php echo $rel['id']; ?>">
+                <img src="<?php echo htmlspecialchars($rel['image']); ?>" alt="<?php echo htmlspecialchars($rel['title']); ?>" loading="lazy">
+              </a>
               <span class="course-card__tag"><?php echo htmlspecialchars($rel['tag']); ?></span>
             </div>
             <div class="course-card__body">
-              <h3 class="course-card__title"><?php echo htmlspecialchars($rel['title']); ?></h3>
+              <h3 class="course-card__title">
+                <a href="course-details.php?id=<?php echo $rel['id']; ?>" style="color: inherit; text-decoration: none;"><?php echo htmlspecialchars($rel['title']); ?></a>
+              </h3>
               <p class="course-card__desc"><?php echo htmlspecialchars($rel['short_description']); ?></p>
               <div class="course-card__meta">
                 <span><i class="far fa-clock"></i> <?php echo htmlspecialchars($rel['duration']); ?></span>

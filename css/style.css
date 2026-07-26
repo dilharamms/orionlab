@@ -1739,6 +1739,27 @@ p {
    17. COURSE DETAILS PAGE & WHATSAPP ENROLLMENT STYLES
    =================================================== */
 
+/* Solid Navbar override for inner pages */
+.navbar--solid {
+  position: sticky !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  z-index: 1000 !important;
+  background: #ffffff !important;
+  border-bottom: 1px solid var(--border) !important;
+  box-shadow: var(--shadow-sm) !important;
+  padding: 14px 0 !important;
+}
+
+.navbar--solid .navbar__links a {
+  color: var(--text-primary) !important;
+}
+
+.navbar--solid .navbar__links a:hover {
+  color: var(--accent) !important;
+}
+
 /* Buttons & WhatsApp CTA */
 .btn--whatsapp {
   background: linear-gradient(135deg, #25D366 0%, #128C7E 100%);
@@ -1793,24 +1814,18 @@ p {
   color: #ffffff;
 }
 
-/* Course Hero Header */
-.course-hero {
-  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-  color: #ffffff;
-  padding: 120px 0 60px;
-  position: relative;
-  overflow: hidden;
+.btn--sm {
+  padding: 6px 14px;
+  font-size: 0.85rem;
 }
 
-.course-hero::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  background: radial-gradient(circle at 80% 20%, rgba(37, 211, 102, 0.08) 0%, transparent 50%);
-  pointer-events: none;
+/* Course Hero Header (Light Theme Alignment) */
+.course-hero {
+  background: var(--surface);
+  color: var(--text-primary);
+  padding: 32px 0 40px;
+  border-bottom: 1px solid var(--border);
+  position: relative;
 }
 
 /* Breadcrumbs */
@@ -1818,16 +1833,19 @@ p {
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 0.85rem;
-  color: #94a3b8;
+  font-size: 0.875rem;
+  color: var(--text-muted);
   margin-bottom: 24px;
   flex-wrap: wrap;
 }
 
 .breadcrumb a {
-  color: #cbd5e1;
+  color: var(--text-secondary);
   text-decoration: none;
   transition: color 0.2s;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .breadcrumb a:hover {
@@ -1836,19 +1854,18 @@ p {
 
 .breadcrumb .separator {
   font-size: 0.65rem;
-  opacity: 0.6;
+  opacity: 0.5;
+  color: var(--text-muted);
 }
 
 .breadcrumb .current {
-  color: #ffffff;
+  color: var(--text-primary);
   font-weight: 600;
 }
 
-/* Course Hero Layout */
-.course-hero__grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 32px;
+/* Course Hero Content */
+.course-hero__content {
+  max-width: 840px;
 }
 
 .course-hero__badges {
@@ -1869,38 +1886,39 @@ p {
 }
 
 .badge--tag {
-  background: rgba(8, 145, 178, 0.2);
-  color: #38bdf8;
-  border: 1px solid rgba(56, 189, 248, 0.3);
+  background: var(--primary-muted);
+  color: var(--primary-dark);
+  border: 1px solid rgba(61, 90, 128, 0.2);
 }
 
 .badge--grade {
-  background: rgba(249, 115, 22, 0.2);
-  color: #fb923c;
-  border: 1px solid rgba(251, 146, 60, 0.3);
+  background: var(--accent-light);
+  color: var(--accent-hover);
+  border: 1px solid rgba(212, 148, 58, 0.3);
 }
 
 .course-hero__title {
-  font-size: 2.75rem;
-  line-height: 1.2;
+  font-size: 2.5rem;
+  line-height: 1.25;
   margin-bottom: 16px;
-  color: #ffffff;
+  color: var(--text-primary);
+  font-weight: 800;
 }
 
 .course-hero__subtitle {
   font-size: 1.1rem;
-  color: #94a3b8;
+  color: var(--text-secondary);
   line-height: 1.6;
   max-width: 800px;
-  margin-bottom: 28px;
+  margin-bottom: 24px;
 }
 
 .course-hero__meta {
   display: flex;
   gap: 28px;
-  margin-bottom: 28px;
-  padding-bottom: 24px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  margin-bottom: 24px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--border);
   flex-wrap: wrap;
 }
 
@@ -1909,17 +1927,19 @@ p {
   align-items: center;
   gap: 8px;
   font-size: 0.95rem;
-  color: #e2e8f0;
+  color: var(--text-secondary);
+  font-weight: 500;
 }
 
 .hero-meta-item i {
-  color: #38bdf8;
+  color: var(--primary-dark);
 }
 
 .rating-star {
   color: #f59e0b !important;
 }
 
+/* Strictly Constrained Instructor Avatar */
 .course-hero__instructor {
   display: flex;
   align-items: center;
@@ -1927,17 +1947,21 @@ p {
 }
 
 .instructor-avatar {
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  object-fit: cover;
-  border: 2px solid var(--accent);
+  width: 50px !important;
+  height: 50px !important;
+  min-width: 50px !important;
+  max-width: 50px !important;
+  border-radius: 50% !important;
+  object-fit: cover !important;
+  border: 2px solid var(--accent) !important;
+  box-shadow: var(--shadow-sm);
+  display: block !important;
 }
 
 .instructor-label {
   font-size: 0.75rem;
   text-transform: uppercase;
-  color: #94a3b8;
+  color: var(--text-muted);
   letter-spacing: 0.05em;
   display: block;
 }
@@ -1945,13 +1969,13 @@ p {
 .instructor-name {
   font-size: 1rem;
   font-weight: 600;
-  color: #ffffff;
+  color: var(--text-primary);
   margin: 0;
 }
 
 /* Main Layout Grid */
 .course-main-section {
-  padding: 60px 0 90px;
+  padding: 48px 0 80px;
 }
 
 .course-layout {
@@ -1966,13 +1990,13 @@ p {
   background: var(--surface-alt);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  padding: 36px;
-  margin-bottom: 32px;
+  padding: 32px;
+  margin-bottom: 28px;
   box-shadow: var(--shadow-sm);
 }
 
 .course-block__title {
-  font-size: 1.4rem;
+  font-size: 1.35rem;
   margin-bottom: 20px;
   display: flex;
   align-items: center;
@@ -2040,7 +2064,7 @@ p {
 .syllabus-timeline {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 16px;
 }
 
 .syllabus-timeline__item {
@@ -2058,7 +2082,7 @@ p {
 }
 
 .timeline-badge {
-  background: var(--primary);
+  background: var(--primary-dark);
   color: #ffffff;
   font-size: 0.75rem;
   font-weight: 700;
@@ -2104,11 +2128,14 @@ p {
 }
 
 .instructor-profile-img {
-  width: 100px;
-  height: 100px;
-  border-radius: 50%;
-  object-fit: cover;
+  width: 90px !important;
+  height: 90px !important;
+  min-width: 90px !important;
+  max-width: 90px !important;
+  border-radius: 50% !important;
+  object-fit: cover !important;
   border: 3px solid var(--primary-light);
+  box-shadow: var(--shadow-sm);
 }
 
 .instructor-profile-info h3 {
@@ -2156,15 +2183,15 @@ p {
 
 /* Enrollment Banner Callout */
 .enrollment-banner {
-  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+  background: linear-gradient(135deg, var(--primary-dark) 0%, #1e293b 100%);
   border-radius: var(--radius-lg);
-  padding: 36px;
+  padding: 32px 36px;
   color: #ffffff;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 24px;
-  box-shadow: var(--shadow-lg);
+  box-shadow: var(--shadow-md);
 }
 
 .enrollment-banner__content h3 {
@@ -2174,7 +2201,7 @@ p {
 }
 
 .enrollment-banner__content p {
-  color: #94a3b8;
+  color: #cbd5e1;
   font-size: 0.95rem;
   margin: 0;
   max-width: 500px;
@@ -2191,7 +2218,7 @@ p {
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   overflow: hidden;
-  box-shadow: var(--shadow-lg);
+  box-shadow: var(--shadow-md);
   padding: 24px;
 }
 
@@ -2213,8 +2240,8 @@ p {
   position: absolute;
   top: 12px;
   left: 12px;
-  background: rgba(15, 23, 42, 0.85);
-  color: #38bdf8;
+  background: rgba(26, 26, 46, 0.85);
+  color: #ffffff;
   padding: 4px 10px;
   border-radius: var(--radius-pill);
   font-size: 0.75rem;
@@ -2338,11 +2365,11 @@ p {
 
 @media (max-width: 768px) {
   .course-hero__title {
-    font-size: 2rem;
+    font-size: 1.85rem;
   }
 
   .course-block {
-    padding: 24px;
+    padding: 20px;
   }
 
   .instructor-profile-inner {
@@ -2351,4 +2378,5 @@ p {
     text-align: center;
   }
 }
+
 
